@@ -10,6 +10,12 @@ STRUCTURE DU DOSSIER
   A2C/   modèle A2C fourni (checkpoint, configuration, métriques par seed)
   SAC/   SAC : code d'origine, variante "volatilité" au protocole de PPO, figures
 
+## Documentation
+
+Le dossier [`docs/`](docs/) contient le rapport complet du projet ainsi que la présentation.
+Le rapport détaille la préparation des données, les méthodes (PPO, A2C, SAC) et les résultats obtenus : [rapport_allocation_rl.pdf](docs/rapport_allocation_rl.pdf).
+La présentation résume l'approche et les principaux résultats : [Allocation_dynamique_de_Portefeuille.pdf](docs/Allocation_dynamique_de_Portefeuille.pdf).
+
 INSTALLATION (Python 3.11), dans chaque dossier utilisé :
   pip install -r requirements.txt
 
