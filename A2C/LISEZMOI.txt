@@ -1,0 +1,10 @@
+﻿A2C
+Fichiers fournis par le collègue :
+  models\final_model.zip         modèle (seed 0, 500 000 pas, hyperparamètres choisis par Optuna)
+  config.json                    algorithme, variables, hyperparamètres, paramètres d'environnement
+  final_metrics_all_seeds.csv    métriques des 5 seeds (entraînement, validation, test)
+  data\                          ordre des variables et des secteurs
+Particularités : variables NON normalisées, lissage 0,5, frais 0,1 %, lambda 0,001, récompense x100.
+Aucun script d'entraînement ni environnement n'a été fourni : le modèle se rejoue avec l'application
+du dossier PPO (agent "A2C - Optuna", fichier models\a2c_raw_seed0.zip, copie de ce checkpoint).
+Le README.md d'origine mentionne un app.py qui n'est pas inclus.

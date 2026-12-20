@@ -1,0 +1,148 @@
+﻿RÉSUMÉ DÉTAILLÉ DE LA PARTIE PPO
+Projet : allocation dynamique de portefeuille par apprentissage par renforcement (travail de groupe, partie PPO)
+Chiffres tels qu'obtenus pendant le projet. Le jeu de test (2000-2026) a été consulté plusieurs fois : ses résultats ne sont pas totalement vierges.
+
+==================================================================
+1. OBJECTIF
+==================================================================
+Un agent PPO répartit chaque jour le capital entre 10 portefeuilles sectoriels Fama-French. On cherche à savoir s'il fait mieux que des stratégies simples (équipondéré, buy-and-hold, variance minimale, HRP), frais de transaction compris.
+
+==================================================================
+2. DONNÉES ET PROTOCOLE
+==================================================================
+- 10 secteurs : NoDur, Durbl, Manuf, Enrgy, HiTec, Telcm, Shops, Hlth, Utils, Other. Données journalières 1926-2026 (26 300 jours).
+- 60 variables = 6 types x 10 secteurs : rendement de la veille (previous_returns), momentum 5, 20 et 60 jours, volatilité 20 et 60 jours (annualisée).
+- Découpage chronologique : entraînement 1926-1989, validation 1990-1999, test 2000-2026.
+- Normalisation (et ACP) ajustées uniquement sur l'entraînement.
+- Décalage d'un jour vérifié : les variables du jour t n'utilisent que les rendements jusqu'à t-1 (reconstruction à partir des rendements décalés : corrélation 1,0000 pour les rendements passés et les volatilités, 0,993 à 0,999 pour les momentums).
+
+==================================================================
+3. ENVIRONNEMENT ET AGENT
+==================================================================
+- Observation : variables du jour + poids actuels du portefeuille (après dérive de marché).
+- Action : 10 scores -> softmax -> poids cibles (positifs, somme 1, pas de levier).
+- Lissage : poids exécutés = 0,9 x poids actuels + 0,1 x poids cibles.
+- Frais : 0,1 % du turnover (somme des variations absolues de poids).
+- Récompense : log(rendement net) - kappa x turnover - lambda x (rendement net)^2, avec kappa = 0,002.
+- Épisodes de 252 jours à départ aléatoire (entraînement) ; backtest sur toute la période depuis 1/N.
+- PPO (stable-baselines3) : MlpPolicy, taux d'apprentissage 3e-4, n_steps 2048, batch 64, 10 epochs, gamma 0,99, clip 0,2, 200 000 pas, 5 seeds. Normalisation de la récompense seulement.
+- Expériences ajoutées ensuite : 300 000 pas, 3 seeds, coefficient d'entropie 0,005.
+
+==================================================================
+4. RÉFÉRENCES (frais de 0,1 % pour toutes)
+==================================================================
+- Équipondéré : rééquilibré chaque jour vers 1/N.
+- Buy-and-hold : 1/N au départ, plus aucune transaction.
+- Variance minimale : long-only, covariance de Ledoit-Wolf, fenêtre de 252 jours, rééquilibrage tous les 21 jours. (Ce n'est pas un portefeuille de Markowitz avec rendements espérés.)
+- HRP (Hierarchical Risk Parity) : mêmes fenêtre et fréquence.
+
+==================================================================
+5. LES DEUX CONFIGURATIONS PRINCIPALES (correspondance des noms)
+==================================================================
+- "PPO essai 1" = PPO - 60 variables : 60 variables, lambda = 2 (70 entrées avec les poids).
+- "PPO essai 2" = PPO - Volatilité : 20 variables de volatilité, lambda = 10 (30 entrées).
+Tout le reste est identique. Les figures du dossier utilisent encore les anciens noms "essai 1" et "essai 2".
+
+==================================================================
+6. RÉSULTATS PRINCIPAUX (agents : moyenne des 5 seeds)
+==================================================================
+VALIDATION 1990-1999
+Stratégie            Sharpe   Rendement   Max drawdown   Turnover/jour
+PPO - 60 variables    1,19      14,9 %       -20,2 %        0,034
+PPO - Volatilité      1,27      16,0 %       -19,4 %        0,014
+Équipondéré           1,28      16,0 %       -20,2 %        0,005
+Buy-and-hold          1,29      16,8 %       -20,1 %        0
+Variance minimale     1,29      16,1 %       -20,0 %        0,001
+HRP                   1,32      14,2 %       -16,4 %        0,005
+
+TEST 2000-2026
+Stratégie            Sharpe   Rendement   Max drawdown   Turnover/jour
+PPO - 60 variables    0,54       9,8 %       -53,2 %        0,035
+PPO - Volatilité      0,57      10,1 %       -49,8 %        0,014
+Équipondéré           0,57      10,5 %       -52,6 %        0,006
+Buy-and-hold          0,57      10,0 %       -49,4 %        0
+Variance minimale     0,58      10,6 %       -52,7 %        0,002
+HRP                   0,62      10,2 %       -48,4 %        0,006
+
+Rendement cumulé en période de crise (PPO - Volatilité / équipondéré / buy-and-hold) :
+2000-2002 : -22,6 % / -21,8 % / -19,1 %
+2007-2009 : -39,0 % / -42,4 % / -40,2 %
+Covid 2020 : -11,0 % / -10,9 % / -11,1 %
+2022 : -12,1 % / -12,7 % / -12,3 %
+
+Conclusion : PPO ne surpasse pas les références simples, ni en validation ni en test. La configuration à volatilité seule fait mieux que celle à 60 variables parce qu'elle trade moins (moins de frais).
+
+==================================================================
+7. DIAGNOSTICS SUR LES DONNÉES (entraînement)
+==================================================================
+- Redondance : 40 paires de colonnes avec |corrélation| > 0,9 sur 1 770. ACP : 5, 13 et 23 composantes pour 80 %, 90 % et 95 % de la variance (sur 60).
+- Pouvoir prédictif (Spearman, moyenne sur les secteurs ; erreur-type d'environ 0,008) :
+  volatilité 20 j : 0,36 avec l'amplitude |rendement|, -0,003 avec le rendement (donc information sur le risque, pas sur la direction) ;
+  rendement de la veille : 0,146 avec le rendement du jour (seul lien directionnel notable) ; momentums : 0,05 à 0,08.
+- Remarque : l'essai à volatilité seule date d'avant ces diagnostics, qui le justifient donc après coup.
+
+==================================================================
+8. ABLATION (validation, 3 seeds, 300 000 pas) : changer une seule chose à la fois
+==================================================================
+Expérience                       Sharpe        CAGR    Max DD    Turnover/an
+60 variables, lambda 2           1,21 ± 0,03   15,4 %  -20,0 %   12,1
+Volatilité, lambda 2             1,19 ± 0,11   15,5 %  -20,2 %    4,1
+Volatilité, lambda 10            1,22 ± 0,10   15,9 %  -19,1 %    4,1
+Volatilité, lambda 10, + cash    1,19 ± 0,05   13,4 %  -18,4 %    3,8
+Lecture : réduire les variables divise le turnover par trois ; lambda ne change pas le turnover ; aucun écart de Sharpe concluant. Le cash (poids moyen 11 %, rendement nul) réduit un peu le drawdown et le rendement.
+
+==================================================================
+9. ACP
+==================================================================
+- Validation rapide (1 seed, 50 000 pas) : Sharpe 1,28 sans ACP, 1,25 avec ACP (8 composantes, 85 % de la variance).
+- Test exploratoire (3 seeds, 300 000 pas, lambda 10) :
+  Volatilité (réentraîné) : Sharpe 0,58, CAGR 9,1 %, max drawdown -49,2 %, turnover 3,9 par an.
+  ACP 85 % : Sharpe 0,50, CAGR 7,8 %, max drawdown -53,0 %, turnover 10,2 par an.
+- L'ACP dégrade le résultat et augmente le turnover : non retenue.
+
+==================================================================
+10. WINSORISATION PAR MAD
+==================================================================
+Bornes : médiane +/- 5 x MAD (x 1,4826), estimées sur l'entraînement, appliquées aux variables seulement (rendements intacts). Base initiale conservée.
+Part de valeurs bornées (entraînement / validation / test) :
+volatilité 20 j : 3,7 % / 0,9 % / 5,1 % ; volatilité 60 j : 4,4 % / 0,3 % / 5,4 %
+momentum 5 j : 1,1 % / 0,3 % / 1,3 % ; momentum 20 j : 0,9 % / 0,1 % / 0,9 % ; momentum 60 j : 0,8 % / 0,1 % / 0,4 %
+rendement de la veille : 1,9 % / 0,8 % / 2,9 %
+Validation, ACP 85 %, 3 seeds, 300 000 pas :
+Base initiale : 8 composantes, Sharpe 1,23 ± 0,13, CAGR 15,6 %, max drawdown -18,8 %, turnover 9,8 par an.
+Base winsorisée : 9 composantes, Sharpe 1,21 ± 0,02, CAGR 15,3 %, max drawdown -18,8 %, turnover 9,4 par an.
+Lecture : pas d'amélioration moyenne ; dispersion entre seeds plus faible (à confirmer avec plus de seeds). La validation contient très peu de valeurs extrêmes : comparaison peu discriminante.
+
+==================================================================
+11. LIMITES
+==================================================================
+- Test consulté plusieurs fois (résultats indicatifs).
+- Sharpe calculé sans taux sans risque. Sortino défini avec l'écart-type des rendements négatifs (définition du projet, non standard).
+- 3 à 5 seeds : la dispersion entre seeds ne mesure pas l'incertitude du marché (erreur-type d'un Sharpe sur 26 ans : environ 0,2).
+- Les écarts de Sharpe entre PPO et les références ne sont pas statistiquement établis.
+- Portefeuilles sectoriels non directement investissables.
+
+==================================================================
+12. FICHIERS ET REPRODUCTION (dossier trading)
+==================================================================
+data/ : features.csv, returns.csv (inchangés), features_winsor.csv
+src/ : common.py (environnement, métriques), benchmarks.py, env_cash.py, pca_utils.py
+scripts/ : synthetic.py (test sur données simulées), check_alignment.py, correlation.py, train_seeds.py (essai 1), train_combo.py (essai 2), recap.py, test_final.py, figures.py, ablation_val.py, compare_pca_quick.py, eval_test.py, eval_test_pca.py, make_winsor_data.py, train_winsor.py
+models/ : ppo_v2_seed0-4 (60 variables), ppo_vol_lam10_seed0-4 (volatilité), modèles des expériences ACP et winsorisation
+results/ : tableaux (.csv)   figures/ : graphiques (.png)
+Commandes principales (depuis la racine) :
+python scripts\train_seeds.py ; python scripts\train_combo.py ; python scripts\recap.py ; python scripts\test_final.py ; python src\benchmarks.py ; python scripts\figures.py ; python scripts\correlation.py
+
+==================================================================
+13. FIGURES (dossier figures)
+==================================================================
+fig1_donnees_et_decoupage : indice équipondéré (échelle log) et volatilité à 60 jours, avec le découpage entraînement / validation / test.
+fig2_richesse_val et fig2_richesse_test : richesse cumulée des deux PPO et des références, et richesse relative à l'équipondéré.
+fig3_drawdown_test : drawdown sur le test (PPO essai 2, équipondéré, buy-and-hold, HRP).
+fig4_sharpe : Sharpe en validation et en test, avec l'écart-type entre seeds.
+fig5_drawdown_turnover : drawdown maximal et turnover moyen par jour (test).
+fig6_crises : rendement cumulé pendant 2000-2002, 2007-2009, Covid 2020 et 2022.
+fig7_poids_agent : poids du PPO essai 2 (seed 0) sur le test, avec la volatilité du marché.
+fig8_correlations : corrélations entre types de variables et entre secteurs (entraînement).
+fig9_pouvoir_predictif : corrélation des variables avec le rendement et avec l'amplitude du rendement.
+

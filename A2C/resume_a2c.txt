@@ -1,0 +1,245 @@
+﻿=== config.json ===
+{
+    "algorithm": "A2C",
+    "policy": "MlpPolicy",
+    "selected_config": "raw",
+    "selected_seed": 0,
+    "total_timesteps": 500000,
+    "number_of_features": 60,
+    "number_of_sectors": 10,
+    "feature_columns": [
+        "previous_returns_NoDur",
+        "previous_returns_Durbl",
+        "previous_returns_Manuf",
+        "previous_returns_Enrgy",
+        "previous_returns_HiTec",
+        "previous_returns_Telcm",
+        "previous_returns_Shops",
+        "previous_returns_Hlth",
+        "previous_returns_Utils",
+        "previous_returns_Other",
+        "momentum_5_NoDur",
+        "momentum_5_Durbl",
+        "momentum_5_Manuf",
+        "momentum_5_Enrgy",
+        "momentum_5_HiTec",
+        "momentum_5_Telcm",
+        "momentum_5_Shops",
+        "momentum_5_Hlth",
+        "momentum_5_Utils",
+        "momentum_5_Other",
+        "momentum_20_NoDur",
+        "momentum_20_Durbl",
+        "momentum_20_Manuf",
+        "momentum_20_Enrgy",
+        "momentum_20_HiTec",
+        "momentum_20_Telcm",
+        "momentum_20_Shops",
+        "momentum_20_Hlth",
+        "momentum_20_Utils",
+        "momentum_20_Other",
+        "momentum_60_NoDur",
+        "momentum_60_Durbl",
+        "momentum_60_Manuf",
+        "momentum_60_Enrgy",
+        "momentum_60_HiTec",
+        "momentum_60_Telcm",
+        "momentum_60_Shops",
+        "momentum_60_Hlth",
+        "momentum_60_Utils",
+        "momentum_60_Other",
+        "volatility_20_NoDur",
+        "volatility_20_Durbl",
+        "volatility_20_Manuf",
+        "volatility_20_Enrgy",
+        "volatility_20_HiTec",
+        "volatility_20_Telcm",
+        "volatility_20_Shops",
+        "volatility_20_Hlth",
+        "volatility_20_Utils",
+        "volatility_20_Other",
+        "volatility_60_NoDur",
+        "volatility_60_Durbl",
+        "volatility_60_Manuf",
+        "volatility_60_Enrgy",
+        "volatility_60_HiTec",
+        "volatility_60_Telcm",
+        "volatility_60_Shops",
+        "volatility_60_Hlth",
+        "volatility_60_Utils",
+        "volatility_60_Other"
+    ],
+    "sectors": [
+        "NoDur",
+        "Durbl",
+        "Manuf",
+        "Enrgy",
+        "HiTec",
+        "Telcm",
+        "Shops",
+        "Hlth",
+        "Utils",
+        "Other"
+    ],
+    "optuna_parameters": {
+        "learning_rate": 0.0015983088158613857,
+        "n_steps": 256,
+        "gamma": 0.9201069718010684,
+        "gae_lambda": 0.8540012793330801,
+        "ent_coef": 0.00016273518060135452,
+        "vf_coef": 0.762477525990815,
+        "max_grad_norm": 1.6753437952302557,
+        "net_width": 64,
+        "net_depth": 1,
+        "log_std_init": -2.3150791061569027
+    },
+    "environment_parameters": {
+        "cost": 0.001,
+        "episode_len": 252,
+        "lam": 0.001,
+        "smooth": 0.5,
+        "reward_scale": 100.0
+    },
+    "preprocessing": {
+        "type": "raw",
+        "scaler": false,
+        "pca": false,
+        "pca_components": null
+    }
+}
+=== README.md ===
+# Déploiement du modèle A2C
+
+## Modèle
+- Algorithme : A2C
+- Configuration : raw
+- Seed : 0
+- Nombre de features : 60
+- Nombre de secteurs : 10
+- Timesteps : 500000
+
+## Installation
+
+```bash
+pip install -r requirements.txt
+```
+
+## Lancement
+
+```bash
+streamlit run app.py
+```
+
+## Structure
+
+- models/final_model.zip : modèle entraîné
+- data/feature_columns.json : ordre des features
+- data/sectors.json : secteurs
+- config.json : paramètres du modèle
+- preprocessing/ : objets de transformation éventuels
+=== final_metrics_all_seeds.csv ===
+config,seed,split,cum_return,sharpe,max_drawdown,volatility,avg_turnover,n_days,weight_hhi,optuna,log_std_init
+optuna_raw,0,train,397.9446967253449,0.5352734758983335,-0.8894265030625893,0.20476605114469149,0.018345365850795905,17024,0.5159008624889466,True,-2.3150791061569027
+optuna_raw,0,val,2.5706011492523335,0.8816178654302858,-0.3054727040410129,0.1581297197084189,0.01693196727002523,2528,0.5608266785565457,True,-2.3150791061569027
+optuna_raw,0,test,8.934302573259245,0.45426626234046613,-0.7300431586127692,0.26782989873981955,0.017583626672707537,6748,0.5295916213547112,True,-2.3150791061569027
+optuna_raw,1,train,546.0106194799494,0.6817032870895325,-0.8045007900872118,0.15443811427727025,0.01648273294712741,17024,0.14578432040738193,True,-2.3150791061569027
+optuna_raw,1,val,3.619679933445094,1.3464021570024969,-0.16044939578391004,0.1185605695000052,0.014923851573845395,2528,0.14587138840015737,True,-2.3150791061569027
+optuna_raw,1,test,5.545289911272323,0.47670114222232773,-0.5056566835231243,0.18196017216605376,0.018697915036468175,6748,0.15700180713583464,True,-2.3150791061569027
+optuna_raw,2,train,544.2806544675832,0.6287627593024313,-0.8480153991746302,0.17188490361041628,0.006721673762289391,17024,0.2367732347072375,True,-2.3150791061569027
+optuna_raw,2,val,5.501374360948282,1.3741202342602168,-0.2430619673636597,0.14333713590498048,0.0069479267483575965,2528,0.2393915237518285,True,-2.3150791061569027
+optuna_raw,2,test,5.425215164361744,0.4449519384015824,-0.6002863699318028,0.20204210263204492,0.0077318529011124555,6748,0.2505397179815029,True,-2.3150791061569027
+optuna_raw,3,train,437.21017224633266,0.5902833494040725,-0.8554236374870656,0.1800459896702,0.017119833204262698,17024,0.2018403318712851,True,-2.3150791061569027
+optuna_raw,3,val,5.351503538407086,1.347725900263033,-0.22666856812573066,0.144549205599203,0.01516079460384564,2528,0.20925954054005275,True,-2.3150791061569027
+optuna_raw,3,test,8.203035715166456,0.5168730456787689,-0.5704763376483856,0.19861419924592794,0.020464383284243583,6748,0.20720491697141735,True,-2.3150791061569027
+optuna_raw,4,train,406.23058665684937,0.544194868560345,-0.8953375768374541,0.20041127375232604,0.005832132888179598,17024,0.47845758850761627,True,-2.3150791061569027
+optuna_raw,4,val,6.575189319521222,1.3436558439689719,-0.27798217302374695,0.1597944065137433,0.005680008474565718,2528,0.47202858237708145,True,-2.3150791061569027
+optuna_raw,4,test,10.045876186869853,0.5237670386935993,-0.5917166765046107,0.21573879501641047,0.003690430478187386,6748,0.46889470706844544,True,-2.3150791061569027
+=== requirements.txt ===
+streamlit
+numpy
+pandas
+scikit-learn
+stable-baselines3
+gymnasium
+torch
+joblib
+matplotlib
+=== data\sectors.json ===
+[
+    "NoDur",
+    "Durbl",
+    "Manuf",
+    "Enrgy",
+    "HiTec",
+    "Telcm",
+    "Shops",
+    "Hlth",
+    "Utils",
+    "Other"
+]
+=== data\feature_columns.json ===
+[
+    "previous_returns_NoDur",
+    "previous_returns_Durbl",
+    "previous_returns_Manuf",
+    "previous_returns_Enrgy",
+    "previous_returns_HiTec",
+    "previous_returns_Telcm",
+    "previous_returns_Shops",
+    "previous_returns_Hlth",
+    "previous_returns_Utils",
+    "previous_returns_Other",
+    "momentum_5_NoDur",
+    "momentum_5_Durbl",
+    "momentum_5_Manuf",
+    "momentum_5_Enrgy",
+    "momentum_5_HiTec",
+    "momentum_5_Telcm",
+    "momentum_5_Shops",
+    "momentum_5_Hlth",
+    "momentum_5_Utils",
+    "momentum_5_Other",
+    "momentum_20_NoDur",
+    "momentum_20_Durbl",
+    "momentum_20_Manuf",
+    "momentum_20_Enrgy",
+    "momentum_20_HiTec",
+    "momentum_20_Telcm",
+    "momentum_20_Shops",
+    "momentum_20_Hlth",
+    "momentum_20_Utils",
+    "momentum_20_Other",
+    "momentum_60_NoDur",
+    "momentum_60_Durbl",
+    "momentum_60_Manuf",
+    "momentum_60_Enrgy",
+    "momentum_60_HiTec",
+    "momentum_60_Telcm",
+    "momentum_60_Shops",
+    "momentum_60_Hlth",
+    "momentum_60_Utils",
+    "momentum_60_Other",
+    "volatility_20_NoDur",
+    "volatility_20_Durbl",
+    "volatility_20_Manuf",
+    "volatility_20_Enrgy",
+    "volatility_20_HiTec",
+    "volatility_20_Telcm",
+    "volatility_20_Shops",
+    "volatility_20_Hlth",
+    "volatility_20_Utils",
+    "volatility_20_Other",
+    "volatility_60_NoDur",
+    "volatility_60_Durbl",
+    "volatility_60_Manuf",
+    "volatility_60_Enrgy",
+    "volatility_60_HiTec",
+    "volatility_60_Telcm",
+    "volatility_60_Shops",
+    "volatility_60_Hlth",
+    "volatility_60_Utils",
+    "volatility_60_Other"
+]
+=== MODELE ===
+observation: (70,) | action: Box(-5.0, 5.0, (10,), float32)
+gamma 0.9201069718010684 | lr 0.0015983088158613857 | n_steps 256 | ent_coef 0.00016273518060135452 | vf_coef 0.762477525990815
